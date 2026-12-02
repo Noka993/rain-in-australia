@@ -166,14 +166,67 @@ def plot_correlation(df: pd.DataFrame) -> Path:
     return _save(fig, "fig_correlation.png")
 
 
+OUTLIER_COLUMNS = (
+    "Rainfall",
+    "Evaporation",
+    "Sunshine",
+    "WindGustSpeed",
+    "WindSpeed3pm",
+    "WindSpeed9am",
+    "Pressure9am",
+    "Humidity3pm",
+)
+
+
+def iqr_counts(series: pd.Series) -> dict[str, float]:
+    """1.5 IQR fences and the number of observations outside them."""
+    clean = series.dropna()
+    q1, q3 = clean.quantile([0.25, 0.75])
+    iqr = q3 - q1
+    low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    return {
+        "q1": float(q1),
+        "q3": float(q3),
+        "low": float(low),
+        "high": float(high),
+        "below": int((clean < low).sum()),
+        "above": int((clean > high).sum()),
+    }
+
+
+def plot_outliers(df: pd.DataFrame) -> Path:
+    fig, axes = plt.subplots(2, 4, figsize=(14, 6))
+    for ax, column in zip(axes.ravel(), OUTLIER_COLUMNS):
+        counts = iqr_counts(df[column])
+        ax.boxplot(
+            df[column].dropna(),
+            vert=False,
+            whis=1.5,
+            widths=0.6,
+            showfliers=False,
+        )
+        ax.set_title(
+            f"{column}\n{counts['above']:,} above fence, {counts['below']:,} below",
+            fontsize=9,
+        )
+        ax.set_yticks([])
+    fig.suptitle("Spread and 1.5 IQR fences (whiskers; fliers summarised in titles)")
+    return _save(fig, "fig_outliers.png")
+
+
 def outlier_table(df: pd.DataFrame) -> str:
     columns = ["Rainfall", "Evaporation", "Sunshine", "WindGustSpeed"]
-    rows = ["| column | p50 | p99 | max | > 100 |", "| --- | --- | --- | --- | --- |"]
+    rows = [
+        "| column | p50 | p99 | max | IQR fence | below | above |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
+    ]
     for column in columns:
         series = df[column].dropna()
+        counts = iqr_counts(series)
         rows.append(
             f"| {column} | {series.median():.1f} | {series.quantile(0.99):.1f} | "
-            f"{series.max():.1f} | {int((series > 100).sum())} |"
+            f"{series.max():.1f} | {counts['low']:.1f} … {counts['high']:.1f} | "
+            f"{counts['below']:,} | {counts['above']:,} |"
         )
     return "\n".join(rows)
 
@@ -199,6 +252,7 @@ def summary(df: pd.DataFrame) -> dict:
             .apply(lambda s: (s == config.POSITIVE_LABEL).mean())
             .items()
         },
+        "outliers": {column: iqr_counts(df[column]) for column in OUTLIER_COLUMNS},
         "target_by_month_pct": {int(k): round(float(v) * 100, 1) for k, v in by_month.items()},
         "target_by_location_pct": {
             "min": round(float(by_location.min()) * 100, 1),
@@ -225,6 +279,7 @@ def run(raw_path: Path | str | None = None) -> dict:
         plot_raintoday(frame),
         plot_derived_distributions(frame),
         plot_correlation(frame),
+        plot_outliers(frame),
     ]
 
     report = summary(frame)

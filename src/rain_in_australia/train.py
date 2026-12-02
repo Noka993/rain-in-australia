@@ -52,7 +52,7 @@ GRIDS = {
     "knn": {
         "model__n_neighbors": [15, 31, 49, 75, 101],
         "model__weights": ["distance"],
-        "model__p": [1, 2],
+        "model__p": [2],
     },
     "decision-tree": {
         "model__max_depth": [3, 5, 7, 10, 15],
