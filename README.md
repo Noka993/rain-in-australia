@@ -1,5 +1,7 @@
 # Rain in Australia
 
+![tests](https://github.com/Noka993/rain-in-australia/actions/workflows/tests.yml/badge.svg)
+
 Binary classification: predict whether it rains tomorrow (`RainTomorrow`) from
 daily weather observations. 145,460 rows, 49 stations, 2007-11 … 2017-06.
 
@@ -43,7 +45,7 @@ Artifacts: `data/processed/{train,val}.csv`, `models/preprocessor.joblib`,
 
 | Model | CV ROC AUC | Val ROC AUC | Val AP | Val accuracy | Val F1 |
 | --- | --- | --- | --- | --- | --- |
-| k-NN (k=75, p=1, distance) — Model 1 | 0.8758 | **0.8818** | 0.7284 | 0.8491 | 0.5551 |
+| k-NN (k=75, p=2, distance) — Model 1 | 0.8752 | **0.8808** | 0.7241 | 0.8502 | 0.5700 |
 | Decision tree (depth 10, leaf 100, balanced) | 0.8507 | 0.8533 | 0.6792 | 0.7783 | 0.6068 |
 | Gradient boosting (default, reference) | — | 0.8905 | 0.7494 | 0.8598 | 0.6362 |
 
@@ -69,3 +71,14 @@ tests/                 synthetic-data unit tests
 Details: [docs/dataset.md](docs/dataset.md),
 [docs/feature_spec.md](docs/feature_spec.md),
 [docs/handoff.md](docs/handoff.md), [docs/slides.md](docs/slides.md).
+
+## Report and slides
+
+* `docs/report-person1.md` — report section in Polish (dataset, EDA, features,
+  Model 1, limitations).
+* `slides/rain-in-australia-slides.pptx` — 12-slide deck (16:9, Polish),
+  rebuilt with `.venv/bin/python slides/make_deck.py` from the local figures.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

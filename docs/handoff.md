@@ -66,7 +66,7 @@ A, B = pre.transform(X_tr), pre.transform(X_va)  # (99535, 126), (42658, 126)
 ```bash
 .venv/bin/rain-build
 .venv/bin/rain-train --model decision-tree --tune --plots   # ~40 s
-.venv/bin/rain-train --model knn --tune --plots             # ~19 min
+.venv/bin/rain-train --model knn --tune --plots             # ~2 min
 .venv/bin/rain-train --model gradient-boosting              # ~3 s, reference
 .venv/bin/rain-eda                                          # figures + tables
 ```
