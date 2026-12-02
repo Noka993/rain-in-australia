@@ -1,62 +1,71 @@
 # Rain in Australia
 
-Binary classification: predict whether it rains tomorrow (`RainTomorrow`)
-from daily weather observations.
+Binary classification: predict whether it rains tomorrow (`RainTomorrow`) from
+daily weather observations. 145,460 rows, 49 stations, 2007-11 … 2017-06.
+
+Person 1 deliverables: data quality, feature engineering, Model 1, and the
+handoff for the rest of the team.
 
 ## Dataset
 
 [Rain in Australia](https://www.kaggle.com/datasets/jsphyg/weather-dataset-rattle-package)
-(Kaggle). Download `weatherAUS.csv` and place it at:
-
-```
-data/raw/weatherAUS.csv
-```
-
-Raw and processed data are git-ignored; only the directory placeholders are tracked.
-
-Or fetch it with `kagglehub` (no API key needed for this public dataset):
+(Kaggle). Fetch it without an API key:
 
 ```bash
 .venv/bin/pip install kagglehub
 .venv/bin/python -c "import kagglehub, shutil; p = kagglehub.dataset_download('jsphyg/weather-dataset-rattle-package'); shutil.copy(p + '/weatherAUS.csv', 'data/raw/weatherAUS.csv')"
 ```
 
-Baseline on the full dataset (gradient boosting, 142k rows): accuracy 0.86, ROC AUC 0.89.
-
-## Layout
-
-```
-data/raw/          raw dataset (not committed)
-data/processed/    cleaned/feature data (not committed)
-notebooks/         exploratory notebooks
-src/rain_in_australia/
-  config.py        paths and constants
-  data.py          loading, cleaning, splitting
-  features.py      preprocessing pipeline (impute, scale, one-hot)
-  train.py         training CLI, evaluation, model persistence
-tests/             unit tests on synthetic data
-```
+Raw and processed data are git-ignored; regenerate with `rain-build`.
 
 ## Setup
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev,eda]"
 ```
 
-## Train
+## Commands
 
 ```bash
-.venv/bin/rain-train
-# or
-.venv/bin/python -m rain_in_australia.train --model gradient-boosting
-```
-
-Prints accuracy, ROC AUC and a classification report, then writes the fitted
-pipeline to `models/model.joblib`.
-
-## Test
-
-```bash
+.venv/bin/rain-build                              # clean, engineer, 70/30 split, fit preprocessor
+.venv/bin/rain-eda                                # EDA tables and slide figures
+.venv/bin/rain-train --model knn --tune --plots   # Model 1 (k-NN, tuned)
+.venv/bin/rain-train --model decision-tree --tune --plots
 .venv/bin/pytest
 ```
+
+Artifacts: `data/processed/{train,val}.csv`, `models/preprocessor.joblib`,
+`models/<model>.joblib`, `reports/{dataset.json,eda_summary.json,metrics_*.json}`,
+`reports/figures/*.png`.
+
+## Results (70/30 stratified split, 126 features)
+
+| Model | CV ROC AUC | Val ROC AUC | Val AP | Val accuracy | Val F1 |
+| --- | --- | --- | --- | --- | --- |
+| k-NN (k=75, p=1, distance) — Model 1 | 0.8758 | **0.8818** | 0.7284 | 0.8491 | 0.5551 |
+| Decision tree (depth 10, leaf 100, balanced) | 0.8507 | 0.8533 | 0.6792 | 0.7783 | 0.6068 |
+| Gradient boosting (default, reference) | — | 0.8905 | 0.7494 | 0.8598 | 0.6362 |
+
+22.4% of rows are positive, so always predicting `No` already scores 77.6%
+accuracy; models are ranked by ROC AUC and average precision.
+
+## Layout
+
+```
+data/raw/              raw dataset (not committed)
+data/processed/        train.csv / val.csv handoff (not committed)
+docs/                  dataset, feature spec, handoff, slide outline
+src/rain_in_australia/
+  config.py            paths and constants
+  data.py              loading, cleaning, row ids, stratified split
+  features.py          derived features, group imputer, preprocessing pipeline
+  dataset.py           rain-build: writes splits + preprocessor
+  eda.py               rain-eda: figures and summary tables
+  train.py             rain-train: tuning, evaluation, metrics JSON
+tests/                 synthetic-data unit tests
+```
+
+Details: [docs/dataset.md](docs/dataset.md),
+[docs/feature_spec.md](docs/feature_spec.md),
+[docs/handoff.md](docs/handoff.md), [docs/slides.md](docs/slides.md).
