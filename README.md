@@ -14,6 +14,15 @@ data/raw/weatherAUS.csv
 
 Raw and processed data are git-ignored; only the directory placeholders are tracked.
 
+Or fetch it with `kagglehub` (no API key needed for this public dataset):
+
+```bash
+.venv/bin/pip install kagglehub
+.venv/bin/python -c "import kagglehub, shutil; p = kagglehub.dataset_download('jsphyg/weather-dataset-rattle-package'); shutil.copy(p + '/weatherAUS.csv', 'data/raw/weatherAUS.csv')"
+```
+
+Baseline on the full dataset (gradient boosting, 142k rows): accuracy 0.86, ROC AUC 0.89.
+
 ## Layout
 
 ```
