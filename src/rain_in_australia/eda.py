@@ -1,4 +1,4 @@
-"""Exploratory analysis: the tables and figures used in the report slides."""
+"""Exploratory analysis: the tables and figures used in the report."""
 
 from __future__ import annotations
 
