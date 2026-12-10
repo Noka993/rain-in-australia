@@ -1,4 +1,4 @@
-"""Materialise the processed splits and the shared preprocessor for Person 2."""
+"""Materialise the processed splits and the shared preprocessor."""
 
 from __future__ import annotations
 

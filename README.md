@@ -5,8 +5,8 @@
 Binary classification: predict whether it rains tomorrow (`RainTomorrow`) from
 daily weather observations. 145,460 rows, 49 stations, 2007-11 … 2017-06.
 
-Person 1 deliverables: data quality, feature engineering, Model 1, and the
-handoff for the rest of the team.
+Scope: data quality, feature engineering, the shared preprocessor, and
+Model 1 (k-NN).
 
 ## Dataset
 
